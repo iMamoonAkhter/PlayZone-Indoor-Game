@@ -1,0 +1,2 @@
+# Optional: local fallback for embeddings when the HF API is unreachable (~1 GB download incl. torch)
+sentence-transformers>=3.0

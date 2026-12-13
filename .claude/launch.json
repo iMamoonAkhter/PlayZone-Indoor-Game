@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "playzone-api",
+      "runtimeExecutable": "D:/WEB Dev/Claude/PlayZone/backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--reload", "--port", "8000", "--app-dir", "D:/WEB Dev/Claude/PlayZone/backend"],
+      "port": 8000
+    },
+    {
+      "name": "playzone-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "D:/WEB Dev/Claude/PlayZone/frontend", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

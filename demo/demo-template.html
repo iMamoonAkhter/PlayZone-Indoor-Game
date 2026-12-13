@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Zone Concept Demo</title>
+<meta name="claude:search" content="A clickable concept demo of an indoor cricket arena booking website with an AI chat assistant and an admin panel. Visitors pick a date, tap free hourly slots and get a booking reference; the chat answers availability and price questions in English and Roman Urdu; the admin view lists bookings, confirms them and blocks slots. Dark sporty design with bright green accents. All data is sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>tailwind.config={theme:{extend:{colors:{pitch:{DEFAULT:'#2fdc6b',300:'#6ff09a'},coal:{DEFAULT:'#0d0f0e',800:'#141716',700:'#1b1f1d',600:'#232826'}},fontFamily:{display:['"Barlow Condensed"','Impact','sans-serif'],sans:['Inter','system-ui','sans-serif']}}}}</script>
+<style>
+/* VOICE: energetic, confident sports club - but honest about sample data
+   IDEA: a floodlit indoor net at night; the slot grid is the scoreboard
+   PICTURE: full-bleed batter photo in the hero, the live slot grid on Book
+   COLOUR and TYPE: charcoal ground, cricket-green accent, white; Barlow Condensed caps + Inter
+   LAYOUT: sticky demo banner, sticky header, one view at a time via #hash, floating chat */
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html{scroll-padding-top:120px}
+body{margin:0;background:#0d0f0e;color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;line-height:1.05}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.card{border:1px solid rgba(255,255,255,.1);background:rgba(20,23,22,.85);border-radius:18px;padding:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 18px;font-weight:600;min-height:44px;transition:.15s;cursor:pointer}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.bp{background:#2fdc6b;color:#0d0f0e}.bp:hover{background:#6ff09a}
+.bg{border:1px solid rgba(255,255,255,.18);color:#fff}.bg:hover{border-color:#2fdc6b;color:#2fdc6b}
+.sm{padding:8px 12px;min-height:36px;font-size:14px;border-radius:10px}
+.inp{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#1b1f1d;color:#fff;padding:11px 14px;font-size:16px;outline:none}
+.inp:focus{border-color:#2fdc6b;box-shadow:0 0 0 3px rgba(47,220,107,.25)}
+.lbl{display:block;font-size:14px;color:rgba(255,255,255,.75);margin-bottom:6px}
+.sample{display:inline-block;background:rgba(251,191,36,.15);color:#fcd34d;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;border-radius:999px;border:1px solid rgba(47,220,107,.45);background:rgba(47,220,107,.1);color:#2fdc6b;font-size:12px;font-weight:600;padding:4px 12px}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap}
+.st-pending{color:#fcd34d;border-color:rgba(252,211,77,.35);background:rgba(252,211,77,.1)}.st-confirmed{color:#2fdc6b;border-color:rgba(47,220,107,.35);background:rgba(47,220,107,.1)}
+.st-completed{color:#7dd3fc;border-color:rgba(125,211,252,.35);background:rgba(125,211,252,.1)}.st-cancelled{color:#fca5a5;border-color:rgba(252,165,165,.35);background:rgba(252,165,165,.1)}.st-no_show{color:#bbb;border-color:#555}
+.slot{border-radius:12px;border:1px solid;padding:9px 12px;text-align:left;position:relative;min-height:56px}
+.s-available{border-color:rgba(47,220,107,.4);background:rgba(47,220,107,.05)}.s-available:hover{background:rgba(47,220,107,.15)}
+.s-booked{border-color:rgba(255,255,255,.06);background:rgba(255,255,255,.04);color:rgba(255,255,255,.3);text-decoration:line-through}
+.s-blocked{border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.06);color:rgba(253,230,138,.45)}.s-past{border-color:rgba(255,255,255,.05);color:rgba(255,255,255,.2)}
+.s-sel{background:#2fdc6b!important;color:#0d0f0e!important;border-color:#2fdc6b!important}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.5);padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1)}td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+.scroll{overflow-x:auto}.nowrap{white-space:nowrap}
+.dot{animation:blink 1.2s infinite}@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.rise{animation:rise .5s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rise,.dot{animation:none}}
+.turf{background-image:linear-gradient(rgba(47,220,107,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(47,220,107,.06) 1px,transparent 1px);background-size:48px 48px}
+:focus-visible{outline:2px solid #2fdc6b;outline-offset:2px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid rgba(255,255,255,.08)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:rgba(255,255,255,.45);font-size:12px}}
+
+/* toasts - same look as the react-toastify pop-ups on the real site */
+#toasts{position:fixed;top:4.75rem;right:1rem;z-index:70;display:flex;flex-direction:column;gap:.5rem;width:min(320px,calc(100vw - 2rem));pointer-events:none}
+.toast{pointer-events:auto;position:relative;overflow:hidden;display:flex;gap:.65rem;align-items:flex-start;background:#1b1f1d;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:.6rem;padding:.8rem 2rem .9rem .85rem;font-size:.9rem;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:tin .45s cubic-bezier(.215,.61,.355,1)}
+.toast.out{animation:tout .3s forwards}
+.toast i{flex:none;display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:999px;font-style:normal;font-weight:800;font-size:.75rem;color:#0d0f0e}
+.toast b{position:absolute;top:.35rem;right:.55rem;cursor:pointer;color:rgba(255,255,255,.5);font-weight:400}
+.toast u{position:absolute;left:0;bottom:0;height:4px;width:100%;transform-origin:left;animation:tbar linear forwards}
+@keyframes tin{0%{opacity:0;transform:translateX(110%)}60%{opacity:1;transform:translateX(-10px)}100%{transform:none}}
+@keyframes tout{to{opacity:0;transform:translateX(110%)}}
+@keyframes tbar{to{transform:scaleX(0)}}
+@media(max-width:480px){#toasts{top:4.25rem}}
+</style>
+</head>
+<body>
+<div id="banner" class="sticky top-0 z-[60] bg-amber-300 text-coal text-center text-[13px] sm:text-sm font-semibold px-3 py-2 leading-snug">Concept demo prepared for Play Zone management — not the official website. Bookings and chat in this demo use sample data.</div>
+<header class="sticky z-50 bg-coal/90 backdrop-blur border-b border-white/10" style="top:var(--bh,36px)">
+  <div class="wrap flex items-center justify-between gap-3 h-16">
+    <a href="#home" class="flex items-center gap-2" aria-label="Home"><span class="grid h-9 w-9 place-items-center rounded-xl bg-pitch text-coal"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><path d="M6.5 9.5c3.5 2 7.5 2 11 0M6.5 14.5c3.5-2 7.5-2 11 0" stroke-dasharray="2 2"/></svg></span><span class="disp text-2xl font-extrabold">Play<span class="text-pitch">Zone</span></span></a>
+    <nav id="nav" class="hidden lg:flex gap-1 text-sm"></nav>
+    <div class="flex items-center gap-2">
+      <a href="#admin" class="btn bg sm hidden sm:inline-flex">Admin demo</a>
+      <a href="#book" class="btn bp sm">Book a Slot</a>
+      <button id="menuBtn" class="lg:hidden p-2" aria-label="Menu"><svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+  <nav id="mnav" class="hidden lg:hidden border-t border-white/10 wrap py-2 grid gap-1"></nav>
+</header>
+<main id="app"></main>
+<footer class="mt-16 border-t border-white/10 bg-coal-800">
+  <div class="wrap py-10 grid gap-8 sm:grid-cols-3 text-sm text-white/70">
+    <div><p class="disp text-2xl text-white font-extrabold">Play<span class="text-pitch">Zone</span></p><p class="mt-2">Lahore's highest Indoor Playground Cricket</p><p class="mt-2">257 L Block Rd, Block L, Johar Town, Lahore</p></div>
+    <div><p class="font-semibold text-white mb-1">Call us</p><a href="tel:+923317776024" class="disp text-3xl text-pitch font-bold">0331 7776024</a><p>Open 24 hours, 7 days a week</p></div>
+    <div><p class="font-semibold text-white mb-1">About Play Zone</p><p class="leading-relaxed">Welcome to PlayZone, a top choice for indoor cricket near me in Lahore! Located in Johar Town, our premium facility offers the best indoor cricket in Lahore with high-quality turf for cricket and football. Enjoy exciting matches, practice sessions, or tournaments at our indoor cricket Lahore Johar Town arena. We offer hourly bookings, bright floodlit conditions, and a spacious, well-maintained ground, perfect for weekend games, corporate events, or group bookings. Book now and enjoy indoor cricket in Lahore rain or shine.</p></div>
+  </div>
+</footer>
+
+<button id="chatFab" class="fixed bottom-5 right-5 z-50 btn bp rounded-full shadow-2xl" aria-label="Ask PlayZone AI"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6.2A8 8 0 1 1 21 12z"/></svg><span class="hidden sm:inline">Ask PlayZone AI</span><span class="sm:hidden">Ask AI</span></button>
+<div id="chat" class="hidden fixed inset-x-0 bottom-0 z-[70] flex-col h-[82dvh] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[390px] sm:h-[590px] rounded-t-2xl sm:rounded-2xl border border-white/10 bg-coal-800 shadow-2xl overflow-hidden" role="dialog" aria-label="PlayZone AI chat">
+  <div class="flex items-center justify-between bg-coal-700 px-4 py-3 border-b border-white/10"><div><p class="font-semibold">PlayZone AI <span class="sample ml-1">demo</span></p><p class="text-xs text-pitch">Answers from sample data in this page</p></div><button id="chatX" class="p-2 rounded-lg hover:bg-white/10" aria-label="Close chat">✕</button></div>
+  <div id="msgs" class="flex-1 overflow-y-auto px-4 py-4 space-y-3" aria-live="polite"></div>
+  <div id="quick" class="flex gap-1.5 overflow-x-auto px-3 py-2 border-t border-white/5"></div>
+  <form id="chatForm" class="flex gap-2 p-3 border-t border-white/10"><input id="chatIn" class="inp text-sm" maxlength="300" placeholder="e.g. kal raat 10 baje slot khali hai?" aria-label="Message"><button class="btn bp px-4" aria-label="Send">➤</button></form>
+</div>
+
+<script>
+{
+const IMG={hero:'{{hero}}',g:['{{g1}}','{{g2}}','{{g3}}','{{g4}}','{{g5}}','{{g6}}']};
+const PHONE='0331 7776024', ADDRESS='257 L Block Rd, Block L, Johar Town, Lahore, Pakistan';
+const MAP='https://www.google.com/maps/search/?api=1&query=Play+Zone+257+L+Block+Rd+Johar+Town+Lahore';
+const BANDS=[{name:'Off-peak',s:0,e:17,p:2000,peak:false},{name:'Peak',s:17,e:24,p:2500,peak:true}];
+const CFG={slot:60,max:4,adv:50,window:30};
+const POLICY={advance:'Pay at the venue, or send an advance (50% of the total) by JazzCash or EasyPaisa and upload the screenshot. Bookings stay pending until Play Zone confirms them.',
+ cancellation:'Cancel at least 6 hours before your slot by calling 0331 7776024. Bookings not cancelled in time and not attended are marked as no-show.',
+ refund:'If you cancel at least 6 hours before your slot, the advance is refunded in full or moved to another date. Later cancellations are not refunded but can be rescheduled once if a slot is free. If Play Zone has to cancel, you get a full refund.',
+ rules:'Please arrive 10 minutes early. Slots start and end on time so the next team can play.'};
+const FAQ=[
+ {k:'bring wear shoes kit clothes',q:'What should I bring?',a:'Comfortable sportswear, non-marking or turf shoes, water and your own bat if you prefer. Please call '+PHONE+' to confirm whether balls and bats are available at the arena.'},
+ {k:'corporate office company tournament event league team building',q:'Corporate and tournaments?',a:'Yes - Play Zone welcomes office teams, company leagues and tournaments. Send an enquiry or call '+PHONE+' for packages and prices.'},
+ {k:'indoor rain weather covered',q:'Is it indoor?',a:'Yes. Play Zone is an indoor cricket arena, so you can play in rain, heat or at night.'},
+ {k:'refund wapis wapas money back',q:'Refunds',a:'(Sample policy) '+POLICY.refund},
+ {k:'cancel cancellation reschedule late',q:'Cancellation',a:'(Sample policy) '+POLICY.cancellation},
+ {k:'multiple hours more than one hour consecutive 2 hours',q:'Can I book more than one hour?',a:'Yes. Select several consecutive slots (up to 4 online) and the total is calculated automatically with peak and off-peak rates.'},
+];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pkr=n=>'PKR '+Number(n).toLocaleString('en-PK');
+const fmt=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return (h%12||12)+(mm?':'+String(mm).padStart(2,'0'):'')+' '+(h<12?'AM':'PM')};
+const kNow=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return {date:`${g('year')}-${g('month')}-${g('day')}`,min:(+g('hour')%24)*60+(+g('minute'))}};
+const addD=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dname=(iso,o={weekday:'short',day:'2-digit',month:'short'})=>new Date(iso+'T12:00:00Z').toLocaleDateString('en-GB',{...o,timeZone:'UTC'});
+const TODAY=kNow().date;
+const band=m=>BANDS.find(b=>m/60>=b.s&&m/60<b.e);
+const price=m=>band(m).p;
+const ref=()=>'PZ-'+Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+let bookings=[[-6,20,2,'completed','online'],[-3,19,2,'completed','phone'],[-2,22,1,'no_show','walkin'],[-1,18,2,'completed','online'],[0,21,2,'confirmed','phone'],[0,23,1,'pending','online'],[1,20,1,'confirmed','online'],[2,19,2,'pending','phone'],[3,22,1,'confirmed','walkin']]
+ .map(([o,h,c,st,src],i)=>({ref:ref(),date:addD(TODAY,o),start:h*60,count:c,name:['Ali','Hamza','Usman','Bilal','Saad','Fahad','Zain','Omer','Hassan'][i]+' (sample)',phone:'0300000'+(1200+i*37),team:'Sample XI '+(i+1),players:10+i%5,pay:'venue',status:st,source:src,amount:[...Array(c)].reduce((a,_,j)=>a+price(h*60+j*60),0),seen:true}));
+let blocks=[{date:addD(TODAY,2),start:14*60,reason:'Turf maintenance (sample)'}];
+let chatLog=[];
+const taken=(d,m)=>bookings.some(b=>b.date===d&&b.status!=='cancelled'&&m>=b.start&&m<b.start+b.count*60);
+const status=(d,m)=>{const n=kNow();if(blocks.some(b=>b.date===d&&b.start===m))return 'blocked';if(taken(d,m))return 'booked';if(d<n.date||(d===n.date&&m<n.min))return 'past';return 'available'};
+const daySlots=d=>Array.from({length:24},(_,i)=>{const m=i*60;return {m,st:status(d,m),p:price(m),peak:band(m).peak}});
+const $=s=>document.querySelector(s), app=$('#app');
+const NAV=[['home','Home'],['book','Book'],['pricing','Pricing'],['policy','Policy'],['my-booking','My Booking'],['contact','Contact'],['admin','Admin demo']];
+const navHtml=cur=>NAV.map(([h,l])=>`<a href="#${h}" class="px-3 py-2 rounded-lg ${cur===h?'text-pitch':'text-white/75 hover:text-white'}">${l}</a>`).join('');
+const hero=(eb,t,sub,img)=>`<section class="relative overflow-hidden border-b border-white/10"><img src="${img}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-20"><div class="absolute inset-0 bg-gradient-to-b from-coal/40 to-coal"></div><div class="wrap relative py-12 sm:py-16"><p class="text-pitch font-semibold text-sm uppercase tracking-[.2em] mb-2">${eb}</p><h1 class="text-5xl sm:text-6xl font-extrabold rise">${t}</h1><p class="mt-3 max-w-2xl text-white/75 text-lg">${sub}</p></div></section>`;
+const SB='';
+
+const V={};
+V.home=()=>`<section class="relative isolate overflow-hidden"><img src="${IMG.hero}" alt="Batter in an indoor net" class="absolute inset-0 -z-10 h-full w-full object-cover"><div class="absolute inset-0 -z-10 bg-gradient-to-r from-coal via-coal/85 to-coal/30"></div><div class="absolute inset-0 -z-10 turf opacity-60"></div>
+ <div class="wrap py-20 sm:py-28"><span class="chip mb-5">● Open 24 hours, 7 days</span><h1 class="rise max-w-3xl text-6xl sm:text-7xl lg:text-8xl font-extrabold leading-[.9]">Lahore's Highest Indoor Cricket Arena</h1>
+ <p class="mt-6 max-w-xl text-lg text-white/80">Book your net in Johar Town in under a minute. Rain, heat or midnight - every hour is bookable.</p>
+ <div class="mt-8 flex flex-wrap gap-3"><a href="#book" class="btn bp text-lg">Book Now →</a><a href="tel:+923317776024" class="btn bg text-lg">Call ${PHONE}</a></div>
+ <p class="mt-8 text-sm text-white/70">📍 Block L, Johar Town · Google rating 4.1 (31 reviews)</p></div></section>
+ <section class="wrap py-16"><p class="text-pitch font-semibold text-sm uppercase tracking-[.2em]">What we offer</p><h2 class="text-4xl sm:text-5xl font-extrabold">Cricket, any hour you want</h2>
+ <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">${[['Indoor Cricket','Full indoor playground cricket for matches and practice.'],['Team Matches','Book consecutive hours for friendly matches.'],['Corporate & Events','Office leagues, team nights and small tournaments.'],['Late-Night Slots','Open 24/7 for night owls and shift workers.']].map(([t,x])=>`<div class="card"><h3 class="text-2xl font-bold">${t}</h3><p class="text-sm text-white/65 mt-1">${x}</p></div>`).join('')}</div></section>
+ <section class="border-y border-white/10 bg-coal-800"><div class="wrap py-16 grid gap-10 lg:grid-cols-2 items-center"><div class="grid grid-cols-2 gap-3">${IMG.g.slice(0,4).map(s=>`<img src="${s}" alt="Cricket at an indoor arena (stock photo)" class="rounded-2xl aspect-[4/3] w-full object-cover">`).join('')}</div>
+ <div><p class="text-pitch font-semibold text-sm uppercase tracking-[.2em]">Why Play Zone</p><h2 class="text-4xl sm:text-5xl font-extrabold">Built for serious fun</h2><div class="mt-6 grid gap-4 sm:grid-cols-2">${[['Fully indoor','No rain delays, no harsh sun.'],['Open 24/7','Morning, evening or 3 AM.'],['Quality turf','A proper surface for fast cricket.'],['Nets & lights','Enclosed nets and bright lighting.']].map(([t,x])=>`<div><h3 class="text-xl font-bold text-pitch">${t}</h3><p class="text-sm text-white/65">${x}</p></div>`).join('')}</div></div></div></section>
+ <section class="wrap py-16"><div class="flex flex-wrap items-end justify-between gap-3"><h2 class="text-4xl sm:text-5xl font-extrabold">Simple hourly rates</h2>${SB}</div>
+ <div class="mt-6 grid gap-4 md:grid-cols-2">${BANDS.map(b=>`<div class="card ${b.peak?'border-pitch/50':''}"><p class="text-sm uppercase tracking-widest text-white/50">${b.name}</p><p class="text-white/70">${fmt(b.s*60)} - ${fmt(b.e*60)}</p><p class="disp text-5xl font-extrabold mt-3 nowrap">${pkr(b.p)}<span class="text-lg text-white/50"> / hour</span></p></div>`).join('')}</div>
+ <div class="mt-6 flex flex-wrap gap-3"><a href="#pricing" class="btn bg">Rate card & deals</a><a href="#book" class="btn bp">Check free slots</a></div></section>
+ <section class="wrap"><div class="card grid gap-3 sm:grid-cols-[1fr_auto] items-center"><div><h2 class="text-3xl font-extrabold">Find us</h2><p class="text-white/75">${ADDRESS}</p><p class="text-white/75">Open 24 hours, 7 days a week · ${PHONE}</p></div><div class="flex flex-wrap gap-2"><a class="btn bp sm" href="${MAP}" target="_blank" rel="noreferrer">Google Maps</a><a class="btn bg sm" href="https://www.instagram.com/playzonejt/" target="_blank" rel="noreferrer">Instagram</a><a class="btn bg sm" href="https://www.facebook.com/playzonejt/" target="_blank" rel="noreferrer">Facebook</a></div></div></section>`;
+
+let B={date:TODAY,sel:[],done:null,err:'',pay:'venue',shot:''};
+V.book=()=>{
+ if(B.done){const d=B.done;return `<div class="wrap max-w-2xl py-14"><div class="card text-center rise"><div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-pitch text-coal text-3xl">✓</div><h1 class="mt-4 text-4xl font-extrabold">Booking received!</h1><p class="text-white/70 mt-1">Status: <b class="text-amber-300">pending</b> until Play Zone confirms it.</p>
+ <div class="mx-auto mt-6 flex max-w-sm flex-wrap items-center justify-center gap-3 rounded-2xl border border-pitch/40 bg-pitch/10 px-5 py-4"><span class="disp text-4xl font-extrabold text-pitch nowrap">${d.ref}</span><button class="btn bp sm" data-copy="${d.ref}">Copy reference</button></div>
+ <p class="mt-5 text-white/75">${dname(d.date,{weekday:'long',day:'numeric',month:'long'})} · ${fmt(d.start)} - ${fmt(d.start+d.count*60)} · ${pkr(d.amount)} · ${d.pay==='venue'?'Pay at venue':'Advance (screenshot)'}</p>
+ <p class="mt-3 text-sm text-white/55">Demo tip: open <a class="text-pitch underline" href="#admin">Admin demo</a> to confirm it, then ask the chat about the same time.</p>
+ <div class="mt-6 flex flex-wrap justify-center gap-2"><a href="#my-booking" class="btn bg sm">Check status</a><button class="btn bp sm" id="again">Book another</button></div></div></div>`}
+ const slots=daySlots(B.date), ch=B.sel.map(m=>slots[m/60]), total=ch.reduce((a,s)=>a+s.p,0);
+ return hero('Book a slot','Grab your hour','Pick a date, tap the free hours and you\'re done. Peak and off-peak prices are applied automatically.',IMG.g[0])+
+ `<div class="wrap grid gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_330px]"><div class="grid gap-6 min-w-0">
+ <section class="card"><h2 class="text-2xl font-bold mb-3">1 · Sport</h2><span class="chip">Indoor Cricket · up to 8 per side ${SB}</span></section>
+ <section class="card"><h2 class="text-2xl font-bold mb-3">2 · Date</h2><div class="flex gap-2 overflow-x-auto pb-2">${Array.from({length:14},(_,i)=>addD(TODAY,i)).map(d=>`<button data-date="${d}" class="shrink-0 w-[68px] rounded-xl border px-2 py-2 text-center ${d===B.date?'bg-pitch text-coal border-pitch':'border-white/15'}"><span class="block text-[11px] uppercase opacity-70">${d===TODAY?'Today':dname(d,{weekday:'short'})}</span><span class="disp block text-2xl font-bold">${dname(d,{day:'2-digit'})}</span><span class="block text-[11px] opacity-70">${dname(d,{month:'short'})}</span></button>`).join('')}</div></section>
+ <section class="card"><h2 class="text-2xl font-bold mb-3">3 · Hours</h2><p class="text-xs text-white/55 mb-3">Green = free · struck = booked · amber = blocked · tap the next hour to extend (max ${CFG.max})</p>
+ <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">${slots.map(s=>`<button data-slot="${s.m}" ${s.st!=='available'?'disabled':''} class="slot s-${s.st} ${B.sel.includes(s.m)?'s-sel':''}"><span class="block font-semibold">${fmt(s.m)}</span><span class="block text-xs opacity-70">${s.st==='available'?pkr(s.p):s.st==='past'?'Passed':s.st==='blocked'?'Unavailable':'Booked'}</span>${s.peak&&s.st==='available'?'<span class="absolute right-2 top-2 text-[9px] font-bold">PEAK</span>':''}</button>`).join('')}</div></section>
+ <section class="card"><h2 class="text-2xl font-bold mb-3">4 · Details</h2><form id="bf" class="grid gap-4 sm:grid-cols-2" novalidate>
+ <div><label class="lbl" for="fn">Full name *</label><input id="fn" class="inp" autocomplete="off" value="${esc(B.fn||'')}"></div><div><label class="lbl" for="fp">Phone *</label><input id="fp" class="inp" inputmode="tel" placeholder="03XX XXXXXXX" autocomplete="off" value="${esc(B.fp||'')}"></div>
+ <div><label class="lbl" for="ft">Team name</label><input id="ft" class="inp" value="${esc(B.ft||'')}"></div><div><label class="lbl" for="fpl">Players</label><input id="fpl" class="inp" type="number" min="1" max="16" placeholder="Up to 16" value="${esc(B.fpl||'')}"></div>
+ <div class="sm:col-span-2 grid gap-2 sm:grid-cols-2">${[['venue','Pay at venue','Pay cash when you arrive.'],['advance','Advance payment','JazzCash / EasyPaisa + screenshot.']].map(([v,t,x])=>`<button type="button" data-pay="${v}" class="text-left rounded-xl border p-4 ${B.pay===v?'border-pitch bg-pitch/10':'border-white/15'}"><b>${t}</b><span class="block text-xs text-white/60">${x}</span></button>`).join('')}</div>
+ ${B.pay==='advance'?`<div class="sm:col-span-2 rounded-xl border border-white/10 bg-coal-700 p-4"><p class="font-semibold">Send ${total?pkr(Math.round(total*CFG.adv/100))+' (50%)':'the advance'} to ${SB}</p><p class="text-sm text-white/65 mt-1">JazzCash: 03XX-XXXXXXX · EasyPaisa: 03XX-XXXXXXX (owner to add real accounts)</p><label class="lbl mt-3" for="shot">Payment screenshot (demo: the file stays on your device)</label><input id="shot" type="file" accept="image/*" class="text-sm"><p class="text-xs text-white/45 mt-2">${B.shot?'Attached: '+esc(B.shot):'No card numbers or PINs are ever asked for.'}</p></div>`:''}
+ </form></section></div>
+ <aside class="lg:sticky lg:top-32 lg:self-start"><div class="card"><h2 class="text-2xl font-bold">Summary</h2><p class="text-sm text-white/60 mt-2">${dname(B.date,{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}</p><p class="text-sm">${ch.length?fmt(B.sel[0])+' - '+fmt(B.sel.at(-1)+60):'No hours selected'}</p>
+ <div class="mt-3 grid gap-1 text-sm text-white/70">${ch.map(s=>`<div class="flex justify-between"><span>${fmt(s.m)}${s.peak?' · peak':''}</span><span class="nowrap">${pkr(s.p)}</span></div>`).join('')}</div>
+ <div class="mt-4 flex justify-between items-end border-t border-white/10 pt-3"><span class="text-white/60">Total</span><span class="disp text-4xl font-extrabold text-pitch nowrap">${pkr(total)}</span></div><p class="text-xs text-amber-200/70 mt-1">Sample rates - to be confirmed.</p>
+ ${B.err?`<p role="alert" class="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">${esc(B.err)}</p>`:''}
+ <button id="submitB" class="btn bp w-full mt-4" ${ch.length?'':'disabled'}>Confirm booking</button><p class="text-xs text-white/45 text-center mt-2">Demo only - nothing is sent anywhere.</p></div></aside></div>`};
+
+V.pricing=()=>hero('Pricing','Rate card & deals','Hourly rates by time band. The booking page applies the right rate automatically.',IMG.g[1])+`<div class="wrap py-8"><div class="card mb-6 text-sm text-amber-100 border-amber-400/30">${SB} Sample rates for the proposal - editable any time from the admin panel.</div>
+ <div class="card scroll"><table class="stack"><thead><tr><th>Band</th><th>Hours</th><th>Days</th><th style="text-align:right">Per hour</th></tr></thead><tbody>${BANDS.map(b=>`<tr><td>${b.name}${b.peak?' <span class="chip ml-1">Peak</span>':''}</td><td class="nowrap">${fmt(b.s*60)} - ${fmt(b.e*60)}</td><td>Every day</td><td class="disp text-2xl font-bold text-pitch nowrap" style="text-align:right">${pkr(b.p)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="grid gap-4 md:grid-cols-3 mt-6">${[['Students','Student Deal','Valid student card on weekday off-peak slots - discount to be confirmed.'],['Weekdays','Weekday Daytime','Quieter weekday daytime hours at the off-peak rate.'],['Corporate','Corporate Packages','Office teams and leagues - price on request.']].map(([b,t,x])=>`<div class="card"><span class="chip">${b}</span><h3 class="text-2xl font-bold mt-3">${t} ${SB}</h3><p class="text-sm text-white/65">${x}</p></div>`).join('')}</div></div>`;
+
+V.policy=()=>hero('Booking policy','Clear rules, no surprises','Advance, cancellation and refund rules in plain words - shown before every booking.',IMG.g[4])+`<div class="wrap max-w-4xl py-8 grid gap-4"><div class="card text-sm text-amber-100 border-amber-400/30">${SB} Sample policy - Play Zone will confirm the final wording.</div>${[['Advance payment',POLICY.advance],['Cancellation',POLICY.cancellation],['Refunds',POLICY.refund],['Arena rules',POLICY.rules]].map(([t,x])=>`<section class="card ${t==='Refunds'?'border-pitch/50':''}"><h2 class="text-3xl font-extrabold">${t}</h2><p class="mt-2 text-white/80">${x}</p></section>`).join('')}</div>`;
+
+let L={res:null,err:''};
+V['my-booking']=()=>hero('My booking','Check your booking','Enter your reference and the phone number you booked with.',IMG.g[3])+`<div class="wrap max-w-3xl py-8 grid gap-4"><form id="lf" class="card grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"><div><label class="lbl" for="lr">Reference</label><input id="lr" class="inp uppercase" placeholder="PZ-ABC123" value="${esc(B.done?.ref||'')}"></div><div><label class="lbl" for="lp">Phone</label><input id="lp" class="inp" inputmode="tel" placeholder="03XX XXXXXXX" value="${esc(B.done?.phone||'')}"></div><button class="btn bp">Check</button></form>
+ ${L.err?`<p role="alert" class="card text-red-200 border-red-500/40">${esc(L.err)}</p>`:''}${L.res?`<div class="card rise"><div class="flex justify-between items-center gap-2"><span class="disp text-3xl font-extrabold text-pitch">${L.res.ref}</span><span class="st st-${L.res.status}">${L.res.status.replace('_','-')}</span></div><p class="mt-2 text-white/75">${dname(L.res.date,{weekday:'long',day:'numeric',month:'long'})} · ${fmt(L.res.start)} - ${fmt(L.res.start+L.res.count*60)} · ${pkr(L.res.amount)}</p></div>`:''}</div>`;
+
+V.contact=()=>hero('Contact','Talk to Play Zone','Open 24 hours, 7 days a week. The quickest way to reach us is a phone call.',IMG.g[2])+`<div class="wrap py-8 grid gap-4 md:grid-cols-3"><div class="card"><p class="text-sm text-white/50">Call us</p><a href="tel:+923317776024" class="disp text-3xl font-bold text-pitch">${PHONE}</a></div><div class="card"><p class="text-sm text-white/50">Address</p><p>${ADDRESS}</p><a class="text-pitch underline text-sm" href="${MAP}" target="_blank" rel="noreferrer">Get directions</a></div><div class="card"><p class="text-sm text-white/50">Social</p><a class="underline" href="https://www.instagram.com/playzonejt/" target="_blank" rel="noreferrer">Instagram @playzonejt</a><br><a class="underline" href="https://www.facebook.com/playzonejt/" target="_blank" rel="noreferrer">Facebook</a></div></div>`;
+
+let A={tab:'dash',open:null,calDate:TODAY,calSel:[],logged:false};
+V.admin=()=>{
+ if(!A.logged)return `<div class="wrap max-w-md py-16"><div class="card grid gap-4 turf"><h1 class="text-4xl font-extrabold">Admin sign in</h1><p class="text-sm text-white/60">The real panel uses email + password (show/hide, remember me, rate-limited, auto-logout). This demo needs no password.</p><button id="alog" class="btn bp">Enter admin demo</button></div></div>`;
+ const n=kNow(),newC=bookings.filter(b=>!b.seen).length,tabs=[['dash','Dashboard'],['bookings','Bookings'+(newC?` (${newC} new)`:'')],['cal','Slot calendar'],['bot','Chatbot']];
+ let body='';
+ if(A.tab==='dash'){const wk=addD(TODAY,-((new Date(TODAY+'T12:00:00Z').getUTCDay()+6)%7)),paid=bookings.filter(b=>['confirmed','completed'].includes(b.status));
+  const rev=from=>paid.filter(b=>b.date>=from&&b.date<=addD(from,6)).reduce((a,b)=>a+b.amount,0), mon=paid.filter(b=>b.date.slice(0,7)===TODAY.slice(0,7)).reduce((a,b)=>a+b.amount,0);
+  const occ=Array.from({length:7},(_,i)=>{const d=addD(TODAY,i);const k=daySlots(d).filter(s=>s.st==='booked').length;return [d,k]});
+  const hrs={};bookings.filter(b=>b.status!=='cancelled').forEach(b=>{for(let j=0;j<b.count;j++){const h=b.start/60+j;hrs[h]=(hrs[h]||0)+1}});const mx=Math.max(1,...Object.values(hrs));
+  body=`<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${[["Today's bookings",bookings.filter(b=>b.date===TODAY&&b.status!=='cancelled').length],['Pending',bookings.filter(b=>b.status==='pending').length],['Revenue this week',pkr(rev(wk))],['Revenue this month',pkr(mon)]].map(([l,v])=>`<div class="card"><p class="text-[11px] uppercase tracking-widest text-white/50">${l}</p><p class="disp text-3xl sm:text-4xl font-extrabold mt-1 nowrap">${v}</p></div>`).join('')}</div>
+  <div class="grid gap-4 lg:grid-cols-2 mt-4"><div class="card"><h3 class="text-2xl font-bold mb-3">Occupancy · next 7 days</h3>${occ.map(([d,k])=>`<div class="grid grid-cols-[64px_1fr_44px] gap-3 items-center text-sm py-1"><span class="text-white/60">${dname(d,{weekday:'short',day:'2-digit'})}</span><div class="h-3 rounded-full bg-white/5 overflow-hidden"><div class="h-full bg-pitch rounded-full" style="width:${k/24*100}%"></div></div><span class="text-right">${k}/24</span></div>`).join('')}</div>
+  <div class="card"><h3 class="text-2xl font-bold mb-3">Busiest hours</h3><div class="flex items-end gap-2 h-40">${Object.entries(hrs).sort((a,b)=>a[0]-b[0]).map(([h,c])=>`<div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-pitch/80 rounded-t" style="height:${c/mx*120}px"></div><span class="text-[10px] text-white/50 nowrap">${fmt(h*60).replace(' ','')}</span></div>`).join('')}</div></div></div>`}
+ if(A.tab==='bookings'){const list=[...bookings].sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
+  body=`<div class="card scroll p-2"><table class="stack"><thead><tr><th>Ref</th><th>When</th><th>Customer</th><th>Amount</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody>${list.map(b=>`<tr class="${b.seen?'':'bg-pitch/5'}"><td class="font-mono text-pitch nowrap">${b.ref}${b.seen?'':' <span class="text-[10px] bg-red-500 text-white rounded px-1">NEW</span>'}</td><td class="nowrap">${dname(b.date)}<br><span class="text-white/55">${fmt(b.start)} - ${fmt(b.start+b.count*60)}</span></td><td>${esc(b.name)}<br><span class="text-white/55">${esc(b.phone)}</span></td><td class="nowrap">${pkr(b.amount)}</td><td class="capitalize">${b.source}</td><td><span class="st st-${b.status}">${b.status.replace('_','-')}</span></td>
+  <td><div class="flex flex-wrap gap-1">${({pending:['confirmed','cancelled'],confirmed:['completed','no_show','cancelled'],no_show:[],completed:[],cancelled:[]})[b.status].map(s=>`<button data-st="${s}" data-ref="${b.ref}" class="btn sm ${s==='cancelled'?'bg text-red-300':'bp'}">${s==='confirmed'?'Confirm':s==='completed'?'Complete':s==='no_show'?'No-show':'Cancel'}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>`;bookings.forEach(b=>b.seen=true)}
+ if(A.tab==='cal'){const s=daySlots(A.calDate);
+  body=`<div class="card flex flex-wrap gap-2 items-center mb-3"><button class="btn bg sm" data-cal="-1">‹</button><span class="font-semibold">${dname(A.calDate,{weekday:'long',day:'numeric',month:'short'})}</span><button class="btn bg sm" data-cal="1">›</button><span class="flex-1"></span><button id="blockBtn" class="btn bp sm" ${A.calSel.length?'':'disabled'}>Block ${A.calSel.length||''} slot(s) for maintenance</button></div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">${s.map(x=>{const bk=bookings.find(b=>b.date===A.calDate&&b.status!=='cancelled'&&x.m>=b.start&&x.m<b.start+b.count*60);return `<div data-cs="${x.m}" class="slot ${A.calSel.includes(x.m)?'s-sel':'s-'+x.st} ${x.st==='available'?'cursor-pointer':''}" style="text-decoration:none"><b>${fmt(x.m)}</b><span class="block text-xs truncate">${bk?esc(bk.ref+' · '+bk.name):x.st==='blocked'?'Blocked · <u data-unb="'+x.m+'" class="cursor-pointer">unblock</u>':x.st}</span></div>`}).join('')}</div>`}
+ if(A.tab==='bot')body=`<div class="card"><h3 class="text-2xl font-bold">Recent chat questions</h3><p class="text-sm text-white/55 mb-3">In the real panel, questions the bot couldn't answer are flagged here so the owner can add an FAQ answer in one click.</p>${chatLog.length?chatLog.slice().reverse().map(c=>`<div class="border-t border-white/5 py-2 text-sm"><b>"${esc(c.q)}"</b> <span class="text-white/45">· ${c.intent}</span> ${c.ok?'':'<span class="sample">Not answered</span>'}<p class="text-white/60">${esc(c.a)}</p></div>`).join(''):'<p class="text-white/45">Ask the chat something first.</p>'}</div>
+  <div class="card mt-4"><h3 class="text-2xl font-bold mb-2">Knowledge base (FAQ) ${SB}</h3>${FAQ.map(f=>`<div class="border-t border-white/5 py-2 text-sm"><b>${f.q}</b><p class="text-white/60">${f.a}</p></div>`).join('')}<p class="text-xs text-white/45 mt-2">Prices, hours and free slots are never stored here - the bot reads them live from the bookings database.</p></div>`;
+ return `<div class="wrap py-8"><div class="flex flex-wrap items-end justify-between gap-3 mb-4"><div><h1 class="text-4xl font-extrabold">Admin panel <span class="sample align-middle">demo</span></h1><p class="text-sm text-white/55">Owner view · sample bookings · bookings you make on the site appear here</p></div><button id="alogout" class="btn bg sm">Logout</button></div>
+ <div class="flex gap-2 overflow-x-auto mb-4">${tabs.map(([k,l])=>`<button data-tab="${k}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${A.tab===k?'bg-pitch text-coal':'bg-white/5 text-white/75'}">${l}</button>`).join('')}</div>${body}</div>`};
+
+function render(){const h=(location.hash||'#home').slice(1),view=V[h]?h:'home';app.innerHTML=V[view]();$('#nav').innerHTML=navHtml(view);$('#mnav').innerHTML=navHtml(view)}
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0);$('#mnav').classList.add('hidden')});
+$('#menuBtn').onclick=()=>$('#mnav').classList.toggle('hidden');
+const keep=()=>{for(const k of ['fn','fp','ft','fpl']){const e=$('#'+k);if(e)B[k]=e.value}};
+const TC={success:'#2fdc6b',error:'#ef4444',warn:'#f59e0b',info:'#38bdf8'},TI={success:'✓',error:'!',warn:'!',info:'i'};
+function toast(kind,msg,ms=4000){const box=$('#toasts');const hb=document.querySelector('header')?.getBoundingClientRect().bottom;box.style.top=Math.max(8,(hb||60)+8)+'px';while(box.children.length>=4)box.firstChild.remove();const el=document.createElement('div');el.className='toast';
+ el.innerHTML=`<i style="background:${TC[kind]}">${TI[kind]}</i><span>${esc(msg)}</span><b aria-label="Close">×</b><u style="background:${TC[kind]};animation-duration:${ms}ms"></u>`;
+ box.prepend(el);let timer;const close=()=>{clearTimeout(timer);el.classList.add('out');setTimeout(()=>el.remove(),300)};el.querySelector('b').onclick=close;timer=setTimeout(close,ms)}
+app.addEventListener('click',e=>{const t=e.target.closest('button,[data-cs],u');if(!t)return;const d=t.dataset;
+ if(d.date){keep();B.date=d.date;B.sel=[];B.err='';render()}
+ else if(d.slot){keep();const m=+d.slot,s=B.sel;B.err='';if(s.includes(m))B.sel=m===s[0]?s.slice(1):m===s.at(-1)?s.slice(0,-1):[m];else if(s.length&&m===s.at(-1)+60&&s.length<CFG.max)B.sel=[...s,m];else if(s.length&&m===s[0]-60&&s.length<CFG.max)B.sel=[m,...s];else if(s.length>=CFG.max&&(m===s.at(-1)+60||m===s[0]-60)){B.err='Up to 4 consecutive slots online - call us for longer.';toast('warn',B.err)}else B.sel=[m];render()}
+ else if(d.pay){keep();B.pay=d.pay;render()}
+ else if(t.id==='submitB'){keep();const ph=(B.fp||'').replace(/\D/g,'');B.err=!(B.fn||'').trim()?'Please enter your name.':ph.length<10?'Please enter a valid phone number.':B.pay==='advance'&&!B.shot?'Please attach the payment screenshot.':!B.sel.length?'Please pick at least one free slot.':B.sel.some(m=>status(B.date,m)!=='available')?'Sorry, that slot was just taken.':'';if(B.err)toast(B.err.startsWith('Sorry')?'error':'warn',B.err);
+  if(!B.err){const b={ref:ref(),date:B.date,start:B.sel[0],count:B.sel.length,name:B.fn.trim(),phone:ph,team:B.ft||'',players:+B.fpl||0,pay:B.pay,status:'pending',source:'online',amount:B.sel.reduce((a,m)=>a+price(m),0),seen:false};bookings.push(b);B.done=b;B.sel=[];B.shot='';toast('success',`Booking received! Your reference is ${b.ref}.`,6000)}render();scrollTo(0,0)}
+ else if(t.id==='again'){B.done=null;render()}
+ else if(d.copy){navigator.clipboard?.writeText(d.copy).then(()=>{t.textContent='Copied ✓';toast('info','Reference copied',1500)},()=>{t.textContent='Select & copy'})}
+ else if(t.id==='alog'){A.logged=true;render();toast('success','Welcome back!',2000)}else if(t.id==='alogout'){A.logged=false;render();toast('info','You have been logged out.',2500)}
+ else if(d.tab){A.tab=d.tab;A.calSel=[];render()}
+ else if(d.st){const b=bookings.find(x=>x.ref===d.ref);b.status=d.st;render();toast('success',`Booking ${b.ref} marked ${d.st.replace('_','-')}.`)}
+ else if(d.cal){A.calDate=addD(A.calDate,+d.cal);A.calSel=[];render()}
+ else if(d.cs!==undefined){const m=+d.cs;if(status(A.calDate,m)!=='available')return;A.calSel=A.calSel.includes(m)?A.calSel.filter(x=>x!==m):[...A.calSel,m];render()}
+ else if(t.id==='blockBtn'){const n=A.calSel.length;if(!n){toast('warn','Tap the free hours you want to block first.');return}A.calSel.forEach(m=>blocks.push({date:A.calDate,start:m,reason:'Maintenance'}));A.calSel=[];render();toast('success',`Blocked ${n} slot(s).`)}
+ else if(d.unb){blocks=blocks.filter(b=>!(b.date===A.calDate&&b.start===+d.unb));render();toast('success','Slot unblocked.')}});
+app.addEventListener('change',e=>{if(e.target.id==='shot'){keep();B.shot=e.target.files?.[0]?.name||'';render()}});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lf'){const r=$('#lr').value.trim().toUpperCase(),p=$('#lp').value.replace(/\D/g,'');const b=bookings.find(x=>x.ref===r&&x.phone===p);L={res:b||null,err:b?'':'No booking found with that reference and phone number.'};render();if(b)toast('success',`Booking ${b.ref} found - status: ${b.status.replace('_','-')}.`);else toast('error',L.err)}});
+
+/* ---------- PlayZone AI (demo): same approach as the real bot - rules + live slot data, no external calls ---------- */
+const WD={monday:1,mon:1,pir:1,peer:1,tuesday:2,tue:2,mangal:2,wednesday:3,wed:3,budh:3,thursday:4,thu:4,jumeraat:4,friday:5,fri:5,jumma:5,juma:5,saturday:6,sat:6,hafta:6,sunday:0,sun:0,itwar:0,itwaar:0};
+function when(t){const w=t.toLowerCase().match(/[a-z]+/g)||[],has=a=>a.some(x=>w.includes(x));let d=TODAY,lab='today';
+ if(t.includes('day after tomorrow')||has(['parson','parso'])){d=addD(TODAY,2);lab='day after tomorrow'}else if(has(['tomorrow','kal','tmrw']))
+ {d=addD(TODAY,1);lab='tomorrow'}else{const k=w.find(x=>x in WD);if(k){const cur=new Date(TODAY+'T12:00:00Z').getUTCDay();const n=(WD[k]-cur+7)%7;d=addD(TODAY,n);lab=n?dname(d,{weekday:'long'}):'today'}}
+ let hour=null,assumed=false;const m=t.toLowerCase().match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje|bje)\b/)||t.toLowerCase().match(/\b(\d{1,2}):(\d{2})\b/);
+ if(m){let h=+m[1];const s=m[3]||'';if(s==='am')h=h===12?0:h;else if(s==='pm')h=h===12?12:h+12;else if(h<12){if(has(['subah','morning']))h=h;else if(has(['raat','night'])&&h<=4)h=h;else{if(!has(['shaam','raat','evening','night','dopahar']))assumed=true;h+=12}}else if(h===12&&has(['raat','night']))h=0;hour=h%24}
+ let win=null;if(hour===null){if(has(['shaam','sham','evening']))win=[17,21];else if(has(['raat','night','tonight']))win=[21,24];else if(has(['subah','morning']))win=[6,12];else if(has(['dopahar','afternoon']))win=[12,17]}
+ return {d,lab,hour,assumed,win}}
+const R=(t,re)=>re.test(t);
+function bot(q){const t=q.toLowerCase().trim();const timeish=/\b(\d{1,2}\s*(am|pm|baje)|today|tonight|tomorrow|kal|aaj|parson|evening|night|raat|shaam|subah|monday|tuesday|wednesday|thursday|friday|saturday|sunday|jumma|hafta|itwar)\b/.test(t);
+ const chips=[],links=[];let intent='other',a='',ok=true;
+ if(/^(hi+|hello|hey|salam|assalam|aoa)\b/.test(t)&&t.length<30){intent='greeting';a="Assalam-o-Alaikum! I'm PlayZone AI. Ask me about free slots, prices, timings or how to book."}
+ else if(R(t,/\b(refund|wapis|wapas|cancel|reschedule|policy)\b/)){intent='policy';a='(Sample policy) '+(R(t,/refund|wapis|wapas/)?POLICY.refund:POLICY.cancellation);links.push(['Booking policy','#policy'])}
+ else if(R(t,/\b(parking|washroom|toilet|changing|canteen|ac|shower|food|seating)\b/)&&!timeish&&!R(t,/\bslots?\b/)){intent='facilities';ok=false;a=`I'm not sure about that - please call ${PHONE} and the Play Zone team will help.`}
+ else if(R(t,/\b(football|futsal|badminton|tennis|padel)\b/)){intent='sports';a=`Online booking is currently for Indoor Cricket only. For ${t.match(/football|futsal|badminton|tennis|padel/)[0]}, please call ${PHONE} to check.`}
+ else if(R(t,/\b(available|free|khali|khaali|slot|slots|vacant|milega)\b/)||(timeish&&R(t,/\b(book|play|khel)\b/))){intent='availability';const p=when(q),sl=daySlots(p.d),free=sl.filter(s=>s.st==='available'),day=p.lab==='today'||p.lab==='tomorrow'?`${p.lab} (${dname(p.d)})`:dname(p.d,{weekday:'long',day:'2-digit',month:'short'});
+  const chip=s=>chips.push({d:p.d,m:s.m,l:`${dname(p.d)} · ${fmt(s.m)} · ${pkr(s.p)}`});
+  if(p.hour!==null){const s=sl[p.hour],note=p.assumed?` (I took that as ${fmt(s.m)} - say "subah" or "am" for the morning.)`:'';
+   if(s.st==='available'){a=`Yes! Indoor Cricket ${day} at ${fmt(s.m)} - ${fmt(s.m+60)} is available - ${pkr(s.p)} (${s.peak?'peak':'off-peak'} rate, sample). Tap the time to book it.${note}`;chip(s)}
+   else{const near=free.slice().sort((x,y)=>Math.abs(x.m-s.m)-Math.abs(y.m-s.m)).slice(0,3).sort((x,y)=>x.m-y.m);a=`Sorry, ${day} at ${fmt(s.m)} is ${s.st==='booked'?'already booked':s.st==='blocked'?'blocked by the arena':'already over'}.${note} ${near.length?'Nearest free slots: '+near.map(x=>fmt(x.m)).join(', ')+'.':'No other free slots that day.'}`;near.forEach(chip)}}
+  else{const pool=p.win?free.filter(s=>s.m>=p.win[0]*60&&s.m<p.win[1]*60):free;a=pool.length?`Free Indoor Cricket slots ${day}${p.win?' in that time':''}: ${pool.slice(0,8).map(s=>fmt(s.m)).join(', ')}${pool.length>8?` (+${pool.length-8} more)`:''}. Tap a time to book.`:`No free slots ${day}${p.win?' in that time':''}. Try another day or call ${PHONE}.`;pool.slice(0,8).forEach(chip)}}
+ else if(R(t,/\b(price|rate|cost|charges?|fee|kitna|kitne|paise|pkr|how much|per hour|ghante|peak)\b/)){intent='price';a='Indoor Cricket rates per hour (sample - Play Zone will confirm):\n'+BANDS.map(b=>`• ${b.name} (${fmt(b.s*60)} - ${fmt(b.e*60)}): ${pkr(b.p)}/hour`).join('\n')+'\nSlots are 60 minutes; peak/off-peak is applied automatically.';links.push(['See pricing','#pricing'])}
+ else if(R(t,/\b(how (do|can|to) (i |we )?book|book kaise|booking kaise|kaise book|reserve|process|steps)\b/)){intent='booking_steps';a='1. Open Book a Slot and pick the date.\n2. Tap the free hours (consecutive).\n3. Enter name, phone, team, players.\n4. Choose Pay at venue or Advance (JazzCash/EasyPaisa + screenshot).\n5. Save your reference (e.g. PZ-ABC123). It stays pending until Play Zone confirms.';links.push(['Book a Slot','#book'])}
+ else if(R(t,/\b(where|location|located|address|kahan|kidhar|map|directions)\b/)){intent='location';a=`We're at ${ADDRESS}. Call ${PHONE} if you need help finding us.`;links.push(['Google Maps',MAP])}
+ else if(R(t,/\b(timing|timings|hours|open|close|khulta|kab tak)\b/)){intent='timings';a='Play Zone is open 24 hours, 7 days a week. Slots are 60 minutes and can be booked up to 30 days ahead.'}
+ else if(R(t,/\b(contact|phone|number|call|instagram|facebook)\b/)){intent='contact';a=`Call Play Zone on ${PHONE} (open 24/7), or message @playzonejt on Instagram or Facebook.`}
+ else if(R(t,/\b(pay|payment|jazzcash|easypaisa|advance|cash)\b/)){intent='payment';a='You can pay at the venue, or send a 50% advance by JazzCash or EasyPaisa and upload the screenshot while booking (sample policy).'}
+ else if(R(t,/\b(players?|team size|per side|log|bande)\b/)){intent='facilities';a='Indoor Cricket allows up to 8 players per side (16 in total) - sample setting, Play Zone will confirm.'}
+ else if(R(t,/\b(status|reference|my booking|confirmed)\b/)){intent='booking_lookup';a='Open My Booking and enter your reference and phone number. For privacy I can\'t show booking details in chat.';links.push(['My Booking','#my-booking'])}
+ else{const words=(t.match(/[a-z]{3,}/g)||[]).filter(x=>!['the','you','your','have','what','does','can','are','there','any','kya','hai','for','with','and','available','provide'].includes(x));let best=null,sc=0;FAQ.forEach(f=>{const s=words.filter(x=>f.k.includes(x)).length;if(s>sc){sc=s;best=f}});
+  if(best){intent='faq';a=best.a}else if(/\b(play ?zone|cricket|arena|turf|net|ground|parking|washroom|ac|canteen|shower|changing)\b/.test(t)){ok=false;a=`I'm not sure about that - please call ${PHONE} and the Play Zone team will help.`}else{intent='offtopic';a='I can only help with Play Zone - free slots, prices, timings, booking, policy and location. Try "Slots today".'}}
+ if(['policy','faq'].includes(intent))a+=`\nFor anything else, call ${PHONE}.`;
+ chatLog.push({q,a,intent,ok});return {a,chips,links}}
+const QR=['Slots today','Price per hour','How to book','Location','kal raat 10 baje slot khali hai?'];
+const msgs=$('#msgs');
+function add(role,text,chips=[],links=[]){const el=document.createElement('div');el.className='flex '+(role==='u'?'justify-end':'justify-start');
+ el.innerHTML=`<div class="max-w-[88%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm ${role==='u'?'bg-pitch text-coal rounded-br-md':'bg-coal-600 text-white/90 rounded-bl-md'}">${esc(text)}${chips.length?`<div class="mt-2 flex flex-wrap gap-1.5">${chips.map(c=>`<button data-bd="${c.d}" data-bm="${c.m}" class="rounded-full border border-pitch/50 bg-pitch/10 px-3 py-1 text-xs font-semibold text-pitch hover:bg-pitch hover:text-coal">${esc(c.l)}</button>`).join('')}</div>`:''}${links.length?`<div class="mt-2 flex flex-wrap gap-1.5">${links.map(([l,u])=>`<a href="${u}" ${u.startsWith('http')?'target="_blank" rel="noreferrer"':''} class="rounded-full border border-white/20 px-3 py-1 text-xs hover:text-pitch">${l}</a>`).join('')}</div>`:''}</div>`;msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight}
+function ask(q){q=q.trim();if(!q)return;add('u',q);const ty=document.createElement('div');ty.innerHTML='<div class="inline-flex gap-1 rounded-2xl bg-coal-600 px-4 py-3">'+[0,1,2].map(i=>`<span class="dot h-2 w-2 rounded-full bg-pitch" style="animation-delay:${i*.2}s"></span>`).join('')+'</div>';msgs.appendChild(ty);msgs.scrollTop=msgs.scrollHeight;
+ setTimeout(()=>{ty.remove();const r=bot(q);add('b',r.a,r.chips,r.links)},550)}
+$('#quick').innerHTML=QR.map(q=>`<button class="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:text-pitch">${esc(q)}</button>`).join('');
+$('#quick').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)};
+$('#chatForm').onsubmit=e=>{e.preventDefault();ask($('#chatIn').value);$('#chatIn').value=''};
+msgs.onclick=e=>{const b=e.target.closest('[data-bd]');if(!b)return;B={...B,date:b.dataset.bd,sel:[+b.dataset.bm],done:null,err:''};closeChat();if(location.hash==='#book')render();else location.hash='#book';setTimeout(()=>document.querySelector('.s-sel')?.scrollIntoView({block:'center'}),80)};
+const openChat=()=>{$('#chat').classList.remove('hidden');$('#chat').classList.add('flex');$('#chatFab').classList.add('hidden');$('#chatIn').focus()},closeChat=()=>{$('#chat').classList.add('hidden');$('#chat').classList.remove('flex');$('#chatFab').classList.remove('hidden')};
+$('#chatFab').onclick=openChat;$('#chatX').onclick=closeChat;
+add('b',"Assalam-o-Alaikum! I'm PlayZone AI (demo). Ask about free slots, prices, timings or how to book - English or Roman Urdu.");
+const setBH=()=>document.documentElement.style.setProperty('--bh',$('#banner').offsetHeight+'px');new ResizeObserver(setBH).observe($('#banner'));setBH();
+render();
+}
+</script>
+<div id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>
